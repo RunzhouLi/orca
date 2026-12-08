@@ -4,7 +4,6 @@ import type {
   WslMoveRequest,
   WslMoveResult
 } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import type { WslMoveUseLocallyResult } from '../../../../shared/wsl-move/wsl-moved-project'
 import type {
   WslMoveOrchestratorRecord,
   WslMoveOrchestratorTrigger
@@ -65,16 +64,8 @@ export type WslMoveOrchestratorPorts = {
     fromPreview: Pick<WslMoveRequest, 'mappedDrives' | 'previewMoving'>
   ) => Promise<WslMoveResult>
   finishedMove: (distro: string) => WslMoveFinishedMove | null
-  /** R38: reads the registry and, when ready, the host's catalog; never boots the distro. */
+  /** R38: reads the registry; never boots the distro. */
   checkMovedDistro: (distro: string, move: WslMoveFinishedMove) => Promise<WslMovedDistroVerdict>
-  /**
-   * R38 restore, step one: drop every finished move of the distro, newest first, so its retained
-   * rows can move again. The window reloads after a release; the move waits for the next trigger.
-   */
-  releaseFinishedMove: (
-    distro: string,
-    unsavedWorkspaceIds: readonly string[]
-  ) => Promise<WslMoveUseLocallyResult>
   load: () => WslMoveOrchestratorLoad
   /** Throws on failure; never called before a load succeeded. */
   save: (

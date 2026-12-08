@@ -148,6 +148,7 @@ export function mayStartWslMove(
   if (state.kind === 'moving') {
     return false
   }
+  // The user's Move from `distro-replaced` moves to the new host; a gone distro has none.
   if (trigger === 'user') {
     return state.kind !== 'distro-gone'
   }
@@ -167,7 +168,7 @@ export function mayStartWslMove(
     case 'parked':
       return parkedMayStart(state, record.appVersion !== appVersion)
     case 'distro-gone':
-    case 'restore-offered':
+    case 'distro-replaced':
       return false
   }
 }
