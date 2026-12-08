@@ -43,6 +43,10 @@ export type WorkerCommandWakeInput = {
   body: string
   /** Skip inserting a command-end wake when unread mail already wakes the idle worker. */
   skipIfUnread?: boolean
+  /** Optional JSON payload stored on the wake message (for example exact deadline timestamp). */
+  payload?: string
+  /** Optional liveness guard re-checked after any async wakeability probe before sending. */
+  isStillValid?: () => boolean
   deps: Pick<WorkerTurnStopReportDeps, 'notify' | 'checkWorkerWakeability'>
 }
 
@@ -166,6 +170,9 @@ function finishWakeDelivery(
   unreachable: WorkerWakeUnreachableReason | null
 ): WorkerCommandWakeOutcome {
   const { db, target, deps } = input
+  if (input.isStillValid && !input.isStillValid()) {
+    return { outcome: 'skipped-closed' }
+  }
   if (target.kind === 'local' && !isOpenLocalDispatch(db, target.dispatch.id)) {
     return { outcome: 'skipped-closed' }
   }
@@ -185,6 +192,7 @@ function finishWakeDelivery(
     to,
     subject: input.subject,
     body: input.body,
+    ...(input.payload !== undefined ? { payload: input.payload } : {}),
     runId: target.dispatch.run_id
   })
   deps.notify(message.to_handle, message.type)
